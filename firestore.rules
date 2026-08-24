@@ -90,6 +90,11 @@ service cloud.firestore {
       allow write: if isGestionHumana();
     }
 
+    // Catálogo de conceptos de nómina (parametrización): solo Gestión Humana.
+    match /conceptosNomina/{docId} {
+      allow read, write: if isGestionHumana();
+    }
+
     match /{document=**} {
       allow read, write: if false;
     }

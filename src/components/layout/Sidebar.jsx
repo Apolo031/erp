@@ -91,6 +91,11 @@ const GESTION_HUMANA_GROUP = {
       label: 'Novedades',
       icon: <><rect x="3" y="4" width="18" height="17" rx="2" /><path d="M8 2v4M16 2v4M3 10h18" /><path d="m9 15 2 2 4-4" /></>,
     },
+    {
+      href: '/gestion-humana/conceptos',
+      label: 'Conceptos',
+      icon: <><path d="M9 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h4" /><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4" /><path d="M9 8h6M9 12h6M9 16h4" /></>,
+    },
   ],
 };
 
