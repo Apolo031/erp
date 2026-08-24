@@ -55,6 +55,7 @@ src/components/layout/Sidebar.jsx       menú acordeón, un grupo por módulo, v
 | Contabilidad / Financiero / Comercial | `/contabilidad` `/financiero` `/comercial` | **Placeholders vacíos**, sin construir |
 | Gestión Humana → Empleados | `/gestion-humana/empleados` | Completo (ver detalle abajo) |
 | Gestión Humana → Novedades | `/gestion-humana/novedades` | Completo: lista + aprobar/rechazar |
+| Gestión Humana → Conceptos | `/gestion-humana/conceptos` | Catálogo de conceptos de nómina (parametrización, sin cálculo aún) |
 | Mi perfil | `/mi-perfil` | Autoservicio: solo lectura + cambiar foto + solicitar/ver novedades propias |
 
 ### Gestión Humana — detalle
@@ -63,7 +64,9 @@ src/components/layout/Sidebar.jsx       menú acordeón, un grupo por módulo, v
 - El usuario admin (`admin@zonacentro.com`) está vinculado a su propio empleado (Adrian Camilo Aragón Rangel) vía `usuarios/{uid}.empleadoId`.
 - Crear cuenta de acceso a un empleado: botón en la ficha → `POST /api/empleados/crear-cuenta` (Admin SDK, sin contraseña — genera un enlace de "definir contraseña" que Gestión Humana copia y le manda al empleado). Requiere `FIREBASE_SERVICE_ACCOUNT_KEY` en Vercel.
 - **Novedades y solicitudes** (`novedades` en Firestore): vacaciones, permisos (por horas/jornada), licencias (remunerada/no remunerada), incapacidades. El empleado solicita desde Mi Perfil (con soporte PDF/imagen opcional, mismo límite ~700KB); Gestión Humana aprueba/rechaza con comentario en `/gestion-humana/novedades`. Historial visible en Mi Perfil (propio) y en la ficha del empleado (GH). Requiere el índice compuesto `novedades`: `empleadoId ASC, createdAt DESC` (ya creado en Firebase Console → Firestore → Índices).
-- **Próximo paso natural (no construido aún):** usar las novedades aprobadas como insumo real para un futuro módulo de liquidación/nómina. La visión completa (nómina, PILA, prestaciones, IA) está descrita en `C:\Users\adria\Desktop\Inf ERP\gh\SOFTWARE NOMINA BITAKORA.docx` — es la referencia a futuro, no alcance actual.
+- **Prestaciones sociales** (`prestaciones` en Firestore): cesantías, intereses a las cesantías y prima de servicios por empleado — solo seguimiento (Gestión Humana registra valor causado/pagado y fecha de vencimiento), sin cálculo legal automático todavía. Alerta en la lista de Empleados cuando una queda a ≤30 días de vencer. `empleados.diasVacacionesDisponibles` guarda el saldo de vacaciones (editable solo por GH).
+- **Conceptos de nómina** (`conceptosNomina` en Firestore, módulo "Conceptos"): catálogo de conceptos (código, tipo devengado/deducción, forma de cálculo, cuenta contable). Botón para cargar el catálogo estándar de Colombia con un clic. Es la parametrización base para un futuro motor de liquidación — todavía no calcula nómina.
+- **Orden acordado con el usuario para lo que falta de la visión Bitácora:** Novedades ✅ → Prestaciones (seguimiento) ✅ → Conceptos/parametrización ✅ → sigue **Nómina con cálculo automático** (alto riesgo legal/tributario: deducciones de ley, retención en la fuente — validar cada fórmula con el usuario antes de usarla en producción) → Reportes → PILA/nómina electrónica. La visión completa está descrita en `C:\Users\adria\Desktop\Inf ERP\gh\SOFTWARE NOMINA BITAKORA.docx`.
 
 ## Modelo de roles (crítico, no romperlo)
 
@@ -80,7 +83,7 @@ Para tocar las reglas: el archivo `firestore.rules` del repo es la fuente que se
 
 ## Firestore: colecciones
 
-`propietarios`, `arrendatarios`, `inmuebles`, `contratos`, `mantenimientos`, `counters`, `empleados`, `usuarios`, `novedades`. Ver los `service.js` de cada `features/<módulo>` para el shape exacto de cada documento — están escritos como la fuente de verdad del esquema (no hay un schema separado).
+`propietarios`, `arrendatarios`, `inmuebles`, `contratos`, `mantenimientos`, `counters`, `empleados`, `usuarios`, `novedades`, `prestaciones`, `conceptosNomina`. Ver los `service.js` de cada `features/<módulo>` para el shape exacto de cada documento — están escritos como la fuente de verdad del esquema (no hay un schema separado).
 
 `src/lib/firestore/crud.js` soporta `whereClauses: [[campo, operador, valor], ...]` en `collectionApi(nombre, opciones)` — necesario cuando la regla de seguridad es "solo tus propios registros" (ej. `novedades` filtrado por `empleadoId`), porque Firestore rechaza una consulta sin el `where` que la regla espera, aunque el usuario tendría permiso documento por documento. Si agregas un `where` nuevo en un módulo, probablemente necesites un índice compuesto (Firestore te da un link al fallar, o créalo a mano en Firestore → Índices).
 
