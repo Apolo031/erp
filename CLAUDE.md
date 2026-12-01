@@ -16,7 +16,7 @@ No confundir con el otro proyecto del mismo cliente: **JV-Negocios-del-Cesar** (
 |---|---|
 | Código | `C:\Users\adria\Documents\sistema erp` → GitHub `Apolo031/erp` (rama `main`) |
 | Deploy | Vercel, team `negociosdelcesar`, proyecto `erp` → producción en **https://erp-five-wheat.vercel.app** (`erp-negociosdelcesar.vercel.app` es un alias del team protegido con Vercel Authentication: quien no tenga sesión en Vercel recibe 401) |
-| Firebase | Proyecto `erp-zc` (Auth + Firestore; **Storage NO está activado** — requiere plan Blaze, el usuario decidió posponerlo) |
+| Firebase | Proyecto `erp-zc` en plan **Blaze** (desde 2026-12-01, cuenta de facturación "Pago de Firebase", compartida con JV Negocios del Cesar). Auth + Firestore (nam5) + **Storage** (bucket `erp-zc.firebasestorage.app`, US-CENTRAL1) |
 | Stack | Next.js 14 (App Router, JS no TS) + Firebase client SDK + firebase-admin (solo API routes) + Leaflet (mapa) + Chart.js (dashboard) |
 | Login admin app | `admin@zonacentro.com` (Firebase Auth de `erp-zc` — **no** es el correo de Google del usuario) |
 
@@ -112,7 +112,9 @@ Para tocar las reglas: el archivo `firestore.rules` del repo es la fuente que se
 - **Nunca peguar API keys/credenciales en formularios de terceros (Vercel, etc.) yo mismo** — Firebase config pública (`NEXT_PUBLIC_*`) sí se puede escribir en archivos locales `.env.local`; `FIREBASE_SERVICE_ACCOUNT_KEY` (secreto real) el usuario lo pega él mismo en Vercel.
 - **Editor de reglas de Firebase Console (Monaco)**: `Ctrl+A` no selecciona de forma confiable. Para reemplazar todo el contenido: click al inicio, `Shift+click` (drag) hasta el final visible, y usar la acción `type` para sobrescribir — sí respeta la selección y reemplaza correctamente.
 - **Descargas de Firebase Console (claves de servicio, KML de Google My Maps)** quedan como `.tmp` en Descargas — hay que renombrarlas/moverlas, no aparecen con su nombre final.
-- **Storage no está activado** (plan Spark) → las fotos (propietarios, inmuebles, empleados) se guardan como `data:` URL directo en el documento de Firestore, con tope ~700KB por archivo. Si esto empieza a doler, la salida es activar Storage (requiere Blaze).
+- **Storage activo desde 2026-12-01.** Las fotos que ya existían (propietarios, inmuebles, empleados, contratos) siguen como `data:` URL en Firestore (tope ~700KB); lo nuevo y pesado (facturas de servicios públicos) va a Storage.
+- **Reglas de Storage** (`storage.rules`, publicar a mano en Console → Storage → Reglas): todo solo para `admin`, leyendo `usuarios/{uid}.role` con `firestore.get()` (se otorgó el permiso IAM entre servicios). `servicios-publicos/{facturaId}/{archivo}`: solo PDF/imagen, < 15 MB. Probado: admin sube/lee metadatos/borra; .txt y rutas fuera del esquema quedan bloqueados.
+- **CORS del bucket sin configurar**: `getBytes()`/`getBlob()` desde el navegador no responden. `getDownloadURL()` sí funciona, pero ese enlace lleva un token que **salta las reglas** (cualquiera con el enlace descarga): no guardarlo para facturas. Antes de construir el visor de facturas: configurar CORS (`gsutil cors set` con localhost:3000 y erp-five-wheat.vercel.app) o servir el archivo por una API route con firebase-admin.
 
 ## Import de datos reales ya hecho
 

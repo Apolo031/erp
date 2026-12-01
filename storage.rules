@@ -1,14 +1,30 @@
 rules_version = '2';
 
+// Reglas de Firebase Storage (bucket erp-zc.firebasestorage.app).
+// Este archivo es la fuente: se publica a mano en Firebase Console → Storage → Reglas.
 service firebase.storage {
   match /b/{bucket}/o {
 
-    function signedIn() {
-      return request.auth != null;
+    // Rol leído de Firestore (usuarios/{uid}.role), la misma fuente que firestore.rules.
+    function isAdmin() {
+      return request.auth != null
+        && firestore.get(/databases/(default)/documents/usuarios/$(request.auth.uid)).data.role == 'admin';
     }
 
+    // Facturas de servicios públicos (originales para auditoría): solo admin,
+    // solo PDF o imágenes, máximo 15 MB por archivo.
+    match /servicios-publicos/{facturaId}/{fileName} {
+      allow read, delete: if isAdmin();
+      allow create, update: if isAdmin()
+        && request.resource.size < 15 * 1024 * 1024
+        && (request.resource.contentType == 'application/pdf'
+            || request.resource.contentType.matches('image/.*'));
+    }
+
+    // Documentos de los módulos de finca raíz (contratos, propietarios,
+    // arrendatarios, inmuebles): solo admin, igual que en Firestore.
     match /{modulo}/{docId}/{fileName} {
-      allow read, write: if signedIn();
+      allow read, write: if isAdmin() && modulo != 'servicios-publicos';
     }
 
     match /{allPaths=**} {
