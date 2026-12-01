@@ -1,5 +1,7 @@
 import ContratoForm from '@/features/contratos/ContratoForm';
+import ContratoDetalle from '@/features/contratos/ContratoDetalle';
 
 export default function ContratoPage({ params }) {
-  return <ContratoForm id={params.id} />;
+  if (params.id === 'nuevo') return <ContratoForm id="nuevo" />;
+  return <ContratoDetalle id={params.id} />;
 }

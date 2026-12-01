@@ -1,8 +1,9 @@
 'use client';
 
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import dynamic from 'next/dynamic';
 import Link from 'next/link';
+import { useSearchParams } from 'next/navigation';
 import { useCollection } from '@/hooks/useCollection';
 import PageHead from '@/components/ui/PageHead';
 import Pill from '@/components/ui/Pill';
@@ -28,6 +29,19 @@ export default function MapaPage() {
   const [focus, setFocus] = useState(null);
 
   const conCoords = useMemo(() => items.filter((i) => typeof i.lat === 'number' && typeof i.lng === 'number'), [items]);
+
+  // /mapa?inmueble=<id> (desde "Ver en mapa" del contrato): centra el mapa en ese inmueble.
+  const searchParams = useSearchParams();
+  const inmuebleParam = searchParams.get('inmueble');
+  const focusedParam = useRef(null);
+  useEffect(() => {
+    if (!inmuebleParam || focusedParam.current === inmuebleParam) return;
+    const item = conCoords.find((i) => i.id === inmuebleParam);
+    if (!item) return;
+    focusedParam.current = inmuebleParam;
+    setSelectedId(item.id);
+    setFocus({ center: [item.lat, item.lng], zoom: 16 });
+  }, [inmuebleParam, conCoords]);
 
   const propietarios = useMemo(() => {
     const set = new Set(conCoords.map((i) => i.propietarioNombre).filter(Boolean));

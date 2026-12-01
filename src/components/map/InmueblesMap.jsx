@@ -28,6 +28,19 @@ export default function InmueblesMap({ puntos, focus, selectedId, onMarkerClick 
   const containerRef = useRef(null);
   const mapRef = useRef(null);
   const markersRef = useRef(new Map());
+  // El mapa se crea de forma asíncrona: si `focus` llega antes (p.ej. /mapa?inmueble=…),
+  // se guarda aquí y se aplica en cuanto el mapa existe.
+  const focusRef = useRef(focus);
+  focusRef.current = focus;
+
+  function applyFocus(f) {
+    if (!mapRef.current || !f) return;
+    if (f.bounds && f.bounds.length) {
+      mapRef.current.flyToBounds(f.bounds, { padding: [40, 40], maxZoom: 15, duration: 0.6 });
+    } else if (f.center) {
+      mapRef.current.flyTo(f.center, f.zoom || 16, { duration: 0.6 });
+    }
+  }
 
   useEffect(() => {
     let cancelled = false;
@@ -59,7 +72,8 @@ export default function InmueblesMap({ puntos, focus, selectedId, onMarkerClick 
         bounds.push([p.lat, p.lng]);
       });
 
-      if (!focus && bounds.length) mapRef.current.fitBounds(bounds, { padding: [30, 30], maxZoom: 14 });
+      if (focusRef.current) applyFocus(focusRef.current);
+      else if (bounds.length) mapRef.current.fitBounds(bounds, { padding: [30, 30], maxZoom: 14 });
     })();
 
     return () => { cancelled = true; };
@@ -67,12 +81,8 @@ export default function InmueblesMap({ puntos, focus, selectedId, onMarkerClick 
   }, [puntos]);
 
   useEffect(() => {
-    if (!mapRef.current || !focus) return;
-    if (focus.bounds && focus.bounds.length) {
-      mapRef.current.flyToBounds(focus.bounds, { padding: [40, 40], maxZoom: 15, duration: 0.6 });
-    } else if (focus.center) {
-      mapRef.current.flyTo(focus.center, focus.zoom || 16, { duration: 0.6 });
-    }
+    applyFocus(focus);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [focus]);
 
   useEffect(() => {

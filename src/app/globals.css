@@ -155,3 +155,74 @@ table.list tbody tr.row-click{cursor:pointer;}
 .login-card .logo svg{width:21px;height:21px;stroke:#fff;}
 .login-card h1{font-family:var(--font-jakarta);font-size:1.2rem;font-weight:800;margin:0 0 4px;}
 .login-card p.sub{color:var(--mute);font-size:.85rem;margin:0 0 22px;}
+
+/* CONTRATOS — importación del Excel maestro */
+.btn-sm{padding:8px 14px;font-size:.8rem;}
+.btn:disabled{opacity:.55;cursor:not-allowed;}
+.imp-help{font-size:.84rem;color:var(--label);line-height:1.55;margin:0 0 16px;}
+.imp-actions{display:flex;align-items:center;gap:10px;flex-wrap:wrap;}
+.imp-file{display:inline-flex;align-items:center;gap:10px;border:1px solid #DEE1E7;border-radius:10px;padding:5px 12px 5px 5px;cursor:pointer;background:#fff;max-width:100%;}
+.imp-file.disabled{opacity:.6;cursor:not-allowed;}
+.imp-file input{display:none;}
+.imp-file .pick{background:#F0F2F6;border-radius:7px;padding:7px 11px;font-size:.8rem;font-weight:600;white-space:nowrap;}
+.imp-file .name{font-size:.82rem;color:var(--mute);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:260px;}
+.imp-or{color:var(--mute);font-size:.82rem;}
+.imp-progress{margin-top:14px;font-size:.85rem;color:var(--blue);font-weight:600;}
+.imp-preview{margin-top:20px;border-top:1px solid var(--border);padding-top:18px;}
+.imp-source{font-size:.78rem;color:var(--mute);margin-bottom:12px;}
+.imp-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:14px;}
+@media (max-width:680px){ .imp-stats{grid-template-columns:repeat(2,1fr);} }
+.imp-stat{border:1px solid var(--border);border-radius:12px;padding:12px 14px;background:#FAFBFC;}
+.imp-stat .n{font-family:var(--font-jakarta);font-size:1.4rem;font-weight:800;}
+.imp-stat .l{font-size:.76rem;color:var(--mute);font-weight:600;}
+.imp-stat.green .n{color:var(--green);} .imp-stat.blue .n{color:var(--blue);} .imp-stat.red .n{color:var(--red);}
+.imp-block{border:1px solid var(--border);border-radius:12px;padding:12px 14px;margin-top:10px;}
+.imp-block summary, .imp-block-title{font-size:.86rem;font-weight:700;cursor:pointer;}
+.imp-block-title{cursor:default;}
+.imp-hint{font-size:.78rem;color:var(--mute);margin:6px 0 8px;}
+.imp-list{margin:8px 0 0;padding-left:18px;font-size:.82rem;line-height:1.6;max-height:320px;overflow:auto;}
+.imp-list.checks-list{list-style:none;padding-left:0;}
+.imp-changes{color:var(--mute);}
+.imp-tag{display:inline-block;margin-left:8px;font-size:.66rem;font-weight:700;color:var(--amber);background:var(--amber-bg);border-radius:100px;padding:2px 8px;}
+.imp-table td, .imp-table th{padding:9px 10px;}
+.imp-select{border:1px solid #DEE1E7;border-radius:8px;padding:7px 10px;font-size:.82rem;width:100%;max-width:340px;background:#fff;}
+.imp-check-actions{display:flex;gap:8px;margin-bottom:4px;}
+.imp-check-actions button{background:none;border:none;color:var(--blue);font-size:.78rem;font-weight:600;cursor:pointer;padding:0;}
+
+/* CONTRATOS — lista y detalle */
+.ct-filters{padding:18px 22px;}
+.ct-filters-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;gap:10px;flex-wrap:wrap;}
+.ct-filters-head h2{margin:0;}
+.ct-filters-grid{display:grid;grid-template-columns:repeat(4, minmax(140px, 1fr)) 2fr;gap:12px;align-items:end;}
+.ct-filters-grid .field label{font-size:.74rem;}
+.ct-filters-grid .field select, .ct-filters-grid .field input{padding:8px 11px;font-size:.84rem;}
+@media (max-width:980px){ .ct-filters-grid{grid-template-columns:1fr 1fr;} .ct-search{grid-column:1 / -1;} }
+.ct-summary{display:flex;gap:18px;flex-wrap:wrap;font-size:.82rem;color:var(--label);margin:0 4px 12px;}
+.ct-num{font-weight:700;white-space:nowrap;}
+.ct-warn{color:var(--amber);margin-left:6px;cursor:help;}
+.ct-warn-text{color:var(--amber);font-weight:600;}
+.ct-mute{color:var(--mute);}
+.ct-owner{display:inline-flex;align-items:center;gap:6px;}
+.ct-more{font-size:.68rem;font-weight:700;color:var(--label);background:#F0F1F4;border-radius:100px;padding:2px 7px;cursor:help;}
+.ct-money{white-space:nowrap;font-variant-numeric:tabular-nums;}
+.ct-alert{background:var(--amber-bg);color:#8A6208;border-radius:12px;padding:11px 14px;font-size:.84rem;margin-bottom:14px;}
+.ct-grid{display:grid;grid-template-columns:repeat(3, 1fr);gap:16px 22px;}
+@media (max-width:820px){ .ct-grid{grid-template-columns:1fr 1fr;} }
+.ct-label{font-size:.72rem;color:var(--mute);text-transform:uppercase;letter-spacing:.04em;font-weight:600;}
+.ct-value{font-size:.9rem;font-weight:600;margin-top:3px;word-break:break-word;}
+.ct-p{font-size:.88rem;margin:0 0 6px;}
+.ct-owners .num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap;}
+.ct-owners th.num{text-align:right;}
+.ct-total td{font-weight:800;background:#FAFBFC;}
+.ct-fotos{display:flex;flex-wrap:wrap;gap:12px;}
+.ct-foto{position:relative;width:150px;height:110px;border-radius:12px;overflow:hidden;border:1px solid var(--border);}
+.ct-foto img{width:100%;height:100%;object-fit:cover;cursor:zoom-in;}
+.ct-foto button{position:absolute;top:6px;right:6px;width:24px;height:24px;border-radius:50%;border:none;background:rgba(0,0,0,.55);color:#fff;cursor:pointer;line-height:1;}
+.ct-foto-add{width:150px;height:110px;border:1.5px dashed #D7DBE3;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:.82rem;color:var(--label);cursor:pointer;}
+.ct-foto-add:hover{border-color:var(--blue);color:var(--blue);}
+.ct-foto-add.disabled{opacity:.6;cursor:wait;}
+.ct-foto-add input{display:none;}
+.ct-raw summary{font-size:.86rem;font-weight:600;color:var(--blue);cursor:pointer;}
+.ct-raw table{margin-top:12px;}
+.ct-lightbox{position:fixed;inset:0;background:rgba(10,14,24,.82);display:flex;align-items:center;justify-content:center;z-index:1000;cursor:zoom-out;padding:30px;}
+.ct-lightbox img{max-width:100%;max-height:100%;border-radius:12px;}

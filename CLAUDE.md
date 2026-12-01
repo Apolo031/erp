@@ -15,7 +15,7 @@ No confundir con el otro proyecto del mismo cliente: **JV-Negocios-del-Cesar** (
 | | |
 |---|---|
 | Código | `C:\Users\adria\Documents\sistema erp` → GitHub `Apolo031/erp` (rama `main`) |
-| Deploy | Vercel, team `negociosdelcesar`, proyecto `erp` → https://erp-negociosdelcesar.vercel.app |
+| Deploy | Vercel, team `negociosdelcesar`, proyecto `erp` → producción en **https://erp-five-wheat.vercel.app** (`erp-negociosdelcesar.vercel.app` es un alias del team protegido con Vercel Authentication: quien no tenga sesión en Vercel recibe 401) |
 | Firebase | Proyecto `erp-zc` (Auth + Firestore; **Storage NO está activado** — requiere plan Blaze, el usuario decidió posponerlo) |
 | Stack | Next.js 14 (App Router, JS no TS) + Firebase client SDK + firebase-admin (solo API routes) + Leaflet (mapa) + Chart.js (dashboard) |
 | Login admin app | `admin@zonacentro.com` (Firebase Auth de `erp-zc` — **no** es el correo de Google del usuario) |
@@ -46,7 +46,7 @@ src/components/layout/Sidebar.jsx       menú acordeón, un grupo por módulo, v
 | Módulo | Ruta | Estado |
 |---|---|---|
 | Consolidado | `/dashboard` | KPIs + gráfico (algunos valores son de ejemplo, ver comentario en el código) |
-| Contratos | `/contratos` | Completo |
+| Contratos | `/contratos` | **Contrato unificado** alimentado por el Excel maestro (ver abajo). Lista con filtros + descarga Excel, detalle de solo lectura con fotos, `/contratos/[id]/editar` = formulario de datos propios del ERP |
 | Propietarios | `/propietarios` | Completo |
 | Arrendatarios | `/arrendatarios` | Completo |
 | Inmuebles | `/inmuebles` | Completo, con `lat`/`lng`, `pais`, `copropietarios[]` |
@@ -57,6 +57,15 @@ src/components/layout/Sidebar.jsx       menú acordeón, un grupo por módulo, v
 | Gestión Humana → Novedades | `/gestion-humana/novedades` | Completo: lista + aprobar/rechazar |
 | Gestión Humana → Conceptos | `/gestion-humana/conceptos` | Catálogo de conceptos de nómina (parametrización, sin cálculo aún) |
 | Mi perfil | `/mi-perfil` | Autoservicio: solo lectura + cambiar foto + solicitar/ver novedades propias |
+
+### Contratos — Excel maestro unificado
+
+- Fuente de verdad: Excel **"CONTRATOS GEOLOCALIZACION.xlsx"** en Google Drive (id `1bWcyFZOuUIkQcr3ghO0rhj2xcw87inrr`, sobrescribible con env `CONTRATOS_SHEET_ID`). Se leen las hojas **COLOMBIA / CHILE / ECUADOR** (Chile y Ecuador hoy vacías). Una fila = un contrato; filas `DISPONIBLE` con contrato "N" = inmuebles vacantes (se guardan en `contratos` con `estado: 'disponible'`).
+- `src/features/contratos/importParser.js`: lee el .xlsx (SheetJS, instalado desde cdn.sheetjs.com, no del registro npm) ubicando columnas **por encabezado**, hasta 6 grupos `PROPETARIO n / PORCENTAJE / CANON POR PROPIETARIO / ADMINISTRADO POR`. Clave estable `claveImport`: `CO-194` o `CO-DISP-<municipio>-<dirección>`.
+- `importSync.js`: `planImport` (vista previa: crear/actualizar/sin cambios/eliminar + propietarios sin empatar) y `applyImport` (escritura en lotes desde el **cliente**, con las reglas normales de admin — no hace falta tocar `firestore.rules`). Escrituras merge: nunca pisa fotos, documentos, fechas, comisión, coordenadas ni vínculos `inmuebleId`/`arrendatarioId` existentes. Contratos viejos sin `claveImport` se empatan por `numeroContratoOrigen`.
+- Propietarios del Excel vienen con nombres cortos/typos ("Vásquez S. E Hijos", "Huemberto Gonzalez"): se empatan por `normalizeNombre` y, si no, el usuario elige en la vista previa; la elección se guarda en `propietarios/{id}.alias[]` para próximas cargas.
+- "Actualizar desde Google Sheets" → `GET /api/contratos/fuente-google` (solo admin) descarga el archivo con la cuenta de servicio (`firebase-adminsdk-fbsvc@erp-zc.iam.gserviceaccount.com`, JWT propio con scope `drive.readonly`, `src/lib/google/driveFile.js`). Requiere: **API de Google Drive activada** en el proyecto erp-zc y el archivo **compartido como Lector** con esa cuenta.
+- Fotos del contrato: `contratos.fotos[]` como data URL comprimidas (máx. 6, ~750 KB en total por el límite de 1 MB del documento).
 
 ### Gestión Humana — detalle
 
@@ -91,6 +100,7 @@ Para tocar las reglas: el archivo `firestore.rules` del repo es la fuente que se
 
 - **`export const dynamic = 'force-dynamic'`** en `src/app/layout.js`: necesario porque el panel es 100% autenticado, no tiene sentido pre-renderizar estático, y evita que el build necesite las env vars de Firebase.
 - **Inicialización perezosa de `firebase-admin`** (`src/lib/firebase/admin.js`, patrón Proxy): sin esto, `next build` falla si `FIREBASE_SERVICE_ACCOUNT_KEY` no existe en el entorno de build, porque Next evalúa el módulo al recolectar datos de las API routes.
+- **`firebase-admin` fijado en v13 (no subir a v14)**: v14 trae `jwks-rsa@4` → `jose@6` (solo ESM). En Vercel las API routes caían con `ERR_REQUIRE_ESM` (500 en `/api/empleados/*`) aunque el proyecto use Node 24, porque el cargador de funciones de Vercel no permite `require()` de ESM. En local no se nota (Node 26 sí lo permite); para reproducirlo: `NODE_OPTIONS=--no-experimental-require-module npx next start`.
 - **Nunca peguar API keys/credenciales en formularios de terceros (Vercel, etc.) yo mismo** — Firebase config pública (`NEXT_PUBLIC_*`) sí se puede escribir en archivos locales `.env.local`; `FIREBASE_SERVICE_ACCOUNT_KEY` (secreto real) el usuario lo pega él mismo en Vercel.
 - **Editor de reglas de Firebase Console (Monaco)**: `Ctrl+A` no selecciona de forma confiable. Para reemplazar todo el contenido: click al inicio, `Shift+click` (drag) hasta el final visible, y usar la acción `type` para sobrescribir — sí respeta la selección y reemplaza correctamente.
 - **Descargas de Firebase Console (claves de servicio, KML de Google My Maps)** quedan como `.tmp` en Descargas — hay que renombrarlas/moverlas, no aparecen con su nombre final.

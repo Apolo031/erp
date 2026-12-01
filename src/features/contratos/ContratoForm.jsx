@@ -61,13 +61,16 @@ export default function ContratoForm({ id }) {
 
   async function handleSubmit(e) {
     e.preventDefault();
-    if (!form.inmuebleId || !form.arrendatarioId || !form.canon.trim()) {
-      setMsg({ type: 'error', text: 'Completa los campos obligatorios: inmueble, arrendatario y canon mensual.' });
+    const requiereArrendatario = form.estado !== 'disponible';
+    if (!form.inmuebleId || (requiereArrendatario && !form.arrendatarioId) || !String(form.canon).trim()) {
+      setMsg({ type: 'error', text: `Completa los campos obligatorios: inmueble, ${requiereArrendatario ? 'arrendatario y ' : ''}canon mensual.` });
       return;
     }
     setSaving(true);
     try {
-      const record = { ...form, canonValor: parseMoney(form.canon) };
+      const canonValor = parseMoney(form.canon);
+      // canon100 es el campo que usan la lista y el detalle (viene del Excel maestro).
+      const record = { ...form, canonValor, canon100: canonValor };
       if (isNew) {
         record.codigo = await nextContratoCodigo();
         await contratosApi.create(record);
@@ -75,7 +78,7 @@ export default function ContratoForm({ id }) {
         await contratosApi.update(id, record);
       }
       setMsg({ type: 'ok', text: isNew ? 'Contrato guardado correctamente.' : 'Contrato actualizado correctamente.' });
-      setTimeout(() => router.push('/contratos'), 700);
+      setTimeout(() => router.push(isNew ? '/contratos' : `/contratos/${id}`), 700);
     } catch (err) {
       setMsg({ type: 'error', text: 'Ocurrió un error al guardar. Intenta de nuevo.' });
     } finally {
@@ -174,7 +177,7 @@ export default function ContratoForm({ id }) {
 
         <div className="actions">
           <button className="btn btn-primary" type="submit" disabled={saving}>{saving ? 'Guardando...' : 'Guardar contrato'}</button>
-          <button className="btn btn-secondary" type="button" onClick={() => router.push('/contratos')}>Cancelar</button>
+          <button className="btn btn-secondary" type="button" onClick={() => router.push(isNew ? '/contratos' : `/contratos/${id}`)}>Cancelar</button>
         </div>
         <FormMsg text={msg?.text} type={msg?.type} />
         {form.canon && <p style={{ fontSize: '.78rem', color: 'var(--mute)' }}>Valor detectado: {formatCOP(parseMoney(form.canon))}</p>}
