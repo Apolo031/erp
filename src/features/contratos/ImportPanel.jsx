@@ -214,6 +214,13 @@ export default function ImportPanel() {
                         >
                           <option value="crear">➕ Crear propietario nuevo</option>
                           <option value="ninguno">— Dejar sin vincular</option>
+                          {plan.propietariosPendientes.length > 1 && (
+                            <optgroup label="Mismo que otro nombre del Excel">
+                              {plan.propietariosPendientes
+                                .filter((o) => o.clave !== p.clave && !String(decProp[o.clave] || '').startsWith('igual:') && decProp[o.clave] !== 'ninguno')
+                                .map((o) => <option key={o.clave} value={`igual:${o.clave}`}>= {o.nombre}</option>)}
+                            </optgroup>
+                          )}
                           <optgroup label="Propietarios existentes">
                             {propietariosOrdenados.map((o) => (
                               <option key={o.id} value={o.id}>{nombrePersona(o)}{o.id === p.sugerido ? '  (sugerido)' : ''}</option>

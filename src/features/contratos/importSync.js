@@ -80,20 +80,23 @@ function indicePropietarios(propietarios) {
   return idx;
 }
 
-/** Propietario existente más parecido (para sugerirlo en la vista previa). */
+/**
+ * Propietario existente que corresponde al nombre corto del Excel, para
+ * sugerirlo en la vista previa. Es estricto a propósito: TODAS las palabras
+ * del Excel deben estar en el nombre del ERP, y una inicial ("G.", "S.") debe
+ * coincidir con el comienzo de una palabra. Así "Juan Gabriel Vasquez S." →
+ * "JUAN GABRIEL VASQUEZ SOLORZANO", pero "Maria Teresa Vásquez G." NO se
+ * confunde con "ELVIA MARIA VÁSQUEZ GUERRERO". Si hay más de un candidato, no
+ * se sugiere ninguno.
+ */
 function sugerirPropietario(nombre, propietarios) {
-  const tokens = new Set(normalizeNombre(nombre).split(' ').filter((t) => t.length > 1));
-  if (!tokens.size) return null;
-  let best = null;
-  let bestScore = 0;
-  propietarios.forEach((p) => {
-    const other = new Set(normalizeNombre(nombrePersona(p)).split(' ').filter((t) => t.length > 1));
-    const inter = [...tokens].filter((t) => other.has(t)).length;
-    // Proporción de palabras del nombre del Excel que aparecen en el del ERP.
-    const score = inter / tokens.size;
-    if (score > bestScore) { bestScore = score; best = p; }
+  const tokens = normalizeNombre(nombre).split(' ').filter(Boolean);
+  if (!tokens.some((t) => t.length > 1)) return null;
+  const candidatos = propietarios.filter((p) => {
+    const other = normalizeNombre(nombrePersona(p)).split(' ').filter(Boolean);
+    return tokens.every((t) => (t.length === 1 ? other.some((o) => o.startsWith(t)) : other.includes(t)));
   });
-  return bestScore >= 0.6 ? best : null;
+  return candidatos.length === 1 ? candidatos[0] : null;
 }
 
 /**
@@ -201,7 +204,7 @@ export async function applyImport(plan, existentes, decisiones, onProgress) {
   const propNombre = new Map(existentes.propietarios.map((p) => [p.id, nombrePersona(p)]));
   for (const pend of plan.propietariosPendientes) {
     const choice = decisiones.propietarios[pend.clave] || 'ninguno';
-    if (choice === 'ninguno') continue;
+    if (choice === 'ninguno' || choice.startsWith('igual:')) continue;
     if (choice === 'crear') {
       const ref = doc(collection(db, 'propietarios'));
       w.set(ref, { ...emptyPropietario(), nombres: pend.nombre, alias: [pend.clave], origen: 'import-contratos', createdAt: now, updatedAt: now }, false);
@@ -212,6 +215,17 @@ export async function applyImport(plan, existentes, decisiones, onProgress) {
       w.set(doc(db, 'propietarios', choice), { alias: arrayUnion(pend.clave), updatedAt: now });
       propId[pend.clave] = choice;
     }
+  }
+  // "igual:<otra clave>": el mismo propietario escrito de otra forma en el Excel
+  // (p.ej. "Adriana Dias Lasso" = "Adriana Diaz Lasso"). Se resuelve después,
+  // cuando la otra clave ya tiene su propietario (existente o recién creado).
+  for (const pend of plan.propietariosPendientes) {
+    const choice = decisiones.propietarios[pend.clave] || '';
+    if (!choice.startsWith('igual:')) continue;
+    const destino = propId[choice.slice(6)];
+    if (!destino) continue;
+    w.set(doc(db, 'propietarios', destino), { alias: arrayUnion(pend.clave), updatedAt: now });
+    propId[pend.clave] = destino;
   }
 
   // 2) Índices de arrendatarios e inmuebles existentes.
