@@ -2,9 +2,9 @@
 
 import { useState } from 'react';
 import Link from 'next/link';
-import { usePathname, useSearchParams } from 'next/navigation';
+import { usePathname } from 'next/navigation';
 import { useAuth } from '@/context/AuthContext';
-import { PAISES, paisDesdeParam } from '@/lib/paises';
+import { usePais } from '@/context/PaisContext';
 import Flag from '@/components/ui/Flag';
 
 const OPERACIONES_GROUPS = [
@@ -19,7 +19,6 @@ const OPERACIONES_GROUPS = [
       {
         href: '/contratos',
         label: 'Contratos',
-        porPais: true,
         icon: <><path d="M7 3h8l4 4v14H7z" /><path d="M11 3v5h5" /><path d="M9 13h6M9 17h6" /></>,
       },
       {
@@ -35,7 +34,6 @@ const OPERACIONES_GROUPS = [
       {
         href: '/inmuebles',
         label: 'Inmuebles',
-        porPais: true,
         icon: <><path d="M3 21V9l9-6 9 6v12" /><path d="M9 21v-7h6v7" /></>,
       },
       {
@@ -116,7 +114,7 @@ const MI_CUENTA_GROUP = {
 
 export default function Sidebar() {
   const pathname = usePathname();
-  const paisActual = paisDesdeParam(useSearchParams().get('pais'));
+  const { pais } = usePais();
   const { logout, isAdmin, isGestionHumana } = useAuth();
 
   const groups = [
@@ -146,6 +144,27 @@ export default function Sidebar() {
         </div>
       </div>
 
+      {isAdmin && (
+        <>
+          <Link href="/inicio" className={`nav-item${pathname.startsWith('/inicio') ? ' active' : ''}`}>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+              <rect x="3" y="3" width="18" height="18" rx="3" /><path d="M3 9h18M9 21V9" />
+            </svg>
+            Menú principal
+          </Link>
+          {pais && (
+            <div className="pais-activo">
+              <Flag pais={pais} size={22} />
+              <div className="pais-activo-txt">
+                <span>Trabajando en</span>
+                <b>{pais}</b>
+              </div>
+              <Link href="/inicio" className="pais-activo-btn">Cambiar</Link>
+            </div>
+          )}
+        </>
+      )}
+
       {groups.map((group) => {
         const isOpen = openGroup === group.title;
         return (
@@ -157,37 +176,18 @@ export default function Sidebar() {
               </svg>
             </button>
             <div className={`nav-group-items${isOpen ? ' open' : ''}`}>
-              {group.items.map((item) => {
-                const active = pathname.startsWith(item.href);
-                return (
-                  <div key={item.href}>
-                    <Link
-                      href={item.porPais ? `${item.href}?pais=${encodeURIComponent(paisActual)}` : item.href}
-                      className={`nav-item${active ? ' active' : ''}`}
-                    >
-                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                        {item.icon}
-                      </svg>
-                      {item.label}
-                    </Link>
-                    {/* Submenú por país: visible mientras se está en esa sección. */}
-                    {item.porPais && active && (
-                      <div className="nav-sub">
-                        {PAISES.map((p) => (
-                          <Link
-                            key={p.value}
-                            href={`${item.href}?pais=${encodeURIComponent(p.value)}`}
-                            className={`nav-sub-item${paisActual === p.value ? ' active' : ''}`}
-                          >
-                            <Flag pais={p.value} size={16} />
-                            {p.value}
-                          </Link>
-                        ))}
-                      </div>
-                    )}
-                  </div>
-                );
-              })}
+              {group.items.map((item) => (
+                <Link
+                  key={item.href}
+                  href={item.href}
+                  className={`nav-item${pathname.startsWith(item.href) ? ' active' : ''}`}
+                >
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                    {item.icon}
+                  </svg>
+                  {item.label}
+                </Link>
+              ))}
             </div>
           </div>
         );

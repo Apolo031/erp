@@ -6,6 +6,8 @@ import PageHead from '@/components/ui/PageHead';
 import Dropzone from '@/components/ui/Dropzone';
 import FormMsg from '@/components/ui/FormMsg';
 import { useCollection } from '@/hooks/useCollection';
+import { usePais } from '@/context/PaisContext';
+import { paisDe } from '@/lib/paises';
 import { contratosApi, TIPO_CONTRATO_OPTIONS, INCREMENTO_OPTIONS, SEGURO_OPTIONS, nextContratoCodigo, emptyContrato } from './service';
 import { uploadDocs } from '@/lib/storage/uploadDocs';
 import { parseMoney } from '@/lib/parseMoney';
@@ -13,10 +15,13 @@ import { formatCOP } from '@/lib/format';
 
 export default function ContratoForm({ id }) {
   const isNew = id === 'nuevo';
+  const { pais } = usePais();
   const router = useRouter();
   const draftId = useRef(crypto.randomUUID());
 
-  const { items: inmuebles } = useCollection('inmuebles', { orderByField: 'direccion', direction: 'asc' });
+  const { items: todosInmuebles } = useCollection('inmuebles', { orderByField: 'direccion', direction: 'asc' });
+  // Solo inmuebles del país en el que se está trabajando.
+  const inmuebles = todosInmuebles.filter((i) => paisDe(i) === pais);
   const { items: arrendatarios } = useCollection('arrendatarios', { orderByField: 'nombres', direction: 'asc' });
 
   const [form, setForm] = useState(emptyContrato());
@@ -73,6 +78,8 @@ export default function ContratoForm({ id }) {
       const record = { ...form, canonValor, canon100: canonValor };
       if (isNew) {
         record.codigo = await nextContratoCodigo();
+        // Un contrato nuevo nace en el país en el que se está trabajando.
+        record.pais = record.pais || pais;
         await contratosApi.create(record);
       } else {
         await contratosApi.update(id, record);

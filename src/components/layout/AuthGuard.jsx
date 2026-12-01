@@ -3,11 +3,18 @@
 import { useEffect } from 'react';
 import { useRouter, usePathname } from 'next/navigation';
 import { useAuth } from '@/context/AuthContext';
+import { usePais } from '@/context/PaisContext';
+
+// Módulos de finca raíz: trabajan sobre un país, que se elige en /inicio.
+const RUTAS_POR_PAIS = ['/dashboard', '/contratos', '/propietarios', '/arrendatarios', '/inmuebles', '/mantenimientos', '/mapa', '/contabilidad', '/financiero', '/comercial'];
 
 export default function AuthGuard({ children }) {
   const { user, loading, role, roleLoading, isAdmin, isGestionHumana } = useAuth();
+  const { pais, listo: paisListo } = usePais();
   const router = useRouter();
   const pathname = usePathname();
+
+  const necesitaPais = isAdmin && RUTAS_POR_PAIS.some((r) => pathname.startsWith(r));
 
   useEffect(() => {
     if (!loading && !user) { router.replace('/login'); return; }
@@ -20,10 +27,13 @@ export default function AuthGuard({ children }) {
       router.replace('/mi-perfil');
     } else if (isGestionHumana && !isAdmin && !enGestionHumana && !enMiPerfil) {
       router.replace('/gestion-humana/empleados');
+    } else if (necesitaPais && paisListo && !pais) {
+      // Todavía no se ha elegido país: primero el menú principal.
+      router.replace('/inicio');
     }
-  }, [loading, roleLoading, user, role, isAdmin, isGestionHumana, pathname, router]);
+  }, [loading, roleLoading, user, role, isAdmin, isGestionHumana, pathname, router, necesitaPais, paisListo, pais]);
 
-  if (loading || !user || roleLoading) {
+  if (loading || !user || roleLoading || (necesitaPais && (!paisListo || !pais))) {
     return (
       <div className="login-screen">
         <p style={{ color: 'var(--mute)', fontSize: '.9rem' }}>Cargando...</p>

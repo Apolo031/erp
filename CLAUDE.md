@@ -58,6 +58,14 @@ src/components/layout/Sidebar.jsx       menú acordeón, un grupo por módulo, v
 | Gestión Humana → Conceptos | `/gestion-humana/conceptos` | Catálogo de conceptos de nómina (parametrización, sin cálculo aún) |
 | Mi perfil | `/mi-perfil` | Autoservicio: solo lectura + cambiar foto + solicitar/ver novedades propias |
 
+### País activo (Colombia / Chile / Ecuador)
+
+- Tras el login, el admin cae en **`/inicio` (Menú principal)**: datos de la empresa + una tarjeta por país con sus cifras. Al elegir un país, **todo el ERP de finca raíz** trabaja solo con ese país (Consolidado, Contratos, Inmuebles, Propietarios, Arrendatarios, Mantenimientos, Mapa). Gestión Humana y Mi perfil no dependen del país.
+- `src/context/PaisContext.jsx` (`usePais()`), guardado en `localStorage` (`erp.paisActivo`). `AuthGuard` manda a `/inicio` si un admin entra a un módulo de finca raíz sin país elegido. El menú lateral muestra el país activo con botón "Cambiar".
+- `src/lib/paises.js`: lista de países, `paisDe(registro)` (**sin `pais` = Colombia**), `formatMoneda(valor, pais)` (COP / CLP / USD — nunca sumar monedas de países distintos). `Flag.jsx` dibuja las banderas en SVG porque Windows no muestra los emojis de bandera.
+- `src/lib/porPais.js` → `vinculosPorPais`: propietarios y arrendatarios no tienen país; pertenecen a un país si tienen inmuebles/contratos allí. Los que no tienen ninguno se muestran en Colombia. Mantenimientos siguen al país de su inmueble.
+- Contratos e inmuebles creados a mano nacen con el país activo.
+
 ### Contratos — Excel maestro unificado
 
 - Fuente de verdad: Excel **"CONTRATOS GEOLOCALIZACION.xlsx"** en Google Drive (id `1bWcyFZOuUIkQcr3ghO0rhj2xcw87inrr`, sobrescribible con env `CONTRATOS_SHEET_ID`). Se leen las hojas **COLOMBIA / CHILE / ECUADOR** (Chile y Ecuador hoy vacías). Una fila = un contrato; filas `DISPONIBLE` con contrato "N" = inmuebles vacantes (se guardan en `contratos` con `estado: 'disponible'`).

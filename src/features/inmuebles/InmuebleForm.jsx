@@ -6,6 +6,7 @@ import PageHead from '@/components/ui/PageHead';
 import Dropzone from '@/components/ui/Dropzone';
 import FormMsg from '@/components/ui/FormMsg';
 import { useCollection } from '@/hooks/useCollection';
+import { usePais } from '@/context/PaisContext';
 import {
   inmueblesApi, TIPO_OPTIONS, VIVIENDA_TIPOS, ASEGURADORA_OPTIONS, LOCAL_AMENITIES, VIVIENDA_AMENITIES,
   nextInmuebleCodigo, emptyInmueble,
@@ -21,7 +22,9 @@ export default function InmuebleForm({ id }) {
 
   const { items: propietarios } = useCollection('propietarios', { orderByField: 'nombres', direction: 'asc' });
 
-  const [form, setForm] = useState(emptyInmueble());
+  const { pais } = usePais();
+  // Un inmueble nuevo nace en el país en el que se está trabajando.
+  const [form, setForm] = useState(() => ({ ...emptyInmueble(), pais: isNew ? pais || '' : '' }));
   const [loading, setLoading] = useState(!isNew);
   const [saving, setSaving] = useState(false);
   const [msg, setMsg] = useState(null);

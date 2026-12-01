@@ -13,7 +13,7 @@ export default function LoginPage() {
   const [submitting, setSubmitting] = useState(false);
 
   if (!loading && user) {
-    router.replace('/dashboard');
+    router.replace('/inicio');
   }
 
   async function handleSubmit(e) {
@@ -22,7 +22,7 @@ export default function LoginPage() {
     setSubmitting(true);
     try {
       await login(email, password);
-      router.replace('/dashboard');
+      router.replace('/inicio');
     } catch (err) {
       setError('Correo o contraseña incorrectos.');
     } finally {

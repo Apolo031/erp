@@ -95,7 +95,7 @@ export default function ContratoDetalle({ id }) {
     const nombre = c.numeroContratoOrigen ? `el contrato ${c.numeroContratoOrigen}` : 'este registro';
     if (!window.confirm(`¿Eliminar ${nombre}? Esta acción no se puede deshacer. (Si sigue en el Excel maestro, volverá a aparecer en la próxima importación.)`)) return;
     await contratosApi.remove(id);
-    router.push(`/contratos?pais=${encodeURIComponent(paisDe(c))}`);
+    router.push("/contratos");
   }
 
   if (loading) return <div className="empty-state">Cargando...</div>;
@@ -115,7 +115,7 @@ export default function ContratoDetalle({ id }) {
         subtitle={[c.direccion || c.inmuebleLabel, c.municipio, c.pais].filter(Boolean).join(' · ')}
         action={
           <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
-            <button className="btn btn-secondary" onClick={() => router.push(`/contratos?pais=${encodeURIComponent(paisDe(c))}`)}>← Volver</button>
+            <button className="btn btn-secondary" onClick={() => router.push("/contratos")}>← Volver</button>
             {c.inmuebleId && <Link className="btn btn-secondary" href={`/mapa?inmueble=${c.inmuebleId}`}>📍 Ver en mapa</Link>}
             <Link className="btn btn-secondary" href={`/contratos/${id}/editar`}>Editar datos ERP</Link>
             <button className="btn btn-danger" onClick={eliminar}>Eliminar contrato</button>

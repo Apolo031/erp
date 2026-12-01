@@ -6,14 +6,14 @@ import { useCollection } from '@/hooks/useCollection';
 import PageHead from '@/components/ui/PageHead';
 import DataTable from '@/components/ui/DataTable';
 import Pill from '@/components/ui/Pill';
-import PaisTabs, { usePaisSeleccionado } from '@/components/ui/PaisTabs';
+import { usePais } from '@/context/PaisContext';
 import Flag from '@/components/ui/Flag';
 import { paisDe } from '@/lib/paises';
 
 export default function InmueblesPage() {
   const { items, loading } = useCollection('inmuebles', { orderByField: 'direccion', direction: 'asc' });
   const router = useRouter();
-  const pais = usePaisSeleccionado();
+  const { pais } = usePais();
   const [search, setSearch] = useState('');
 
   // Solo los inmuebles del país elegido: los países nunca se mezclan.
@@ -43,7 +43,6 @@ export default function InmueblesPage() {
         subtitle={`${delPais.length} inmuebles registrados`}
         action={<button className="btn btn-primary" onClick={() => router.push('/inmuebles/nuevo')}>+ Nuevo inmueble</button>}
       />
-      <PaisTabs items={items} />
       <div className="toolbar">
         <input className="search" placeholder="Buscar por código, dirección, ciudad o barrio..." value={search} onChange={(e) => setSearch(e.target.value)} />
         <span style={{ fontSize: '.78rem', color: 'var(--mute)' }}>Haz clic sobre una fila para editarla</span>
@@ -54,7 +53,7 @@ export default function InmueblesPage() {
         <DataTable
           columns={columns}
           rows={filtered}
-          onRowClick={(row) => router.push(`/inmuebles/${row.id}?pais=${encodeURIComponent(pais)}`)}
+          onRowClick={(row) => router.push(`/inmuebles/${row.id}`)}
           emptyMessage={search ? 'Ningún inmueble coincide con la búsqueda.' : `Todavía no hay inmuebles registrados en ${pais}.`}
         />
       )}

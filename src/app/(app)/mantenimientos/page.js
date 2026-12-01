@@ -3,12 +3,21 @@
 import { useMemo, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { useCollection } from '@/hooks/useCollection';
+import { usePais } from '@/context/PaisContext';
+import Flag from '@/components/ui/Flag';
+import { vinculosPorPais } from '@/lib/porPais';
 import PageHead from '@/components/ui/PageHead';
 import DataTable from '@/components/ui/DataTable';
 import Pill from '@/components/ui/Pill';
 
 export default function MantenimientosPage() {
-  const { items, loading } = useCollection('mantenimientos', { orderByField: 'createdAt', direction: 'desc' });
+  const { items: todos, loading } = useCollection('mantenimientos', { orderByField: 'createdAt', direction: 'desc' });
+  const { pais } = usePais();
+  const { items: contratos } = useCollection('contratos');
+  const { items: inmuebles } = useCollection('inmuebles');
+  const vinculos = useMemo(() => vinculosPorPais(pais, { contratos, inmuebles }), [pais, contratos, inmuebles]);
+  // Mantenimientos de inmuebles del país activo.
+  const items = useMemo(() => todos.filter((m) => vinculos.tieneInmueble(m.inmuebleId)), [todos, vinculos]);
   const router = useRouter();
   const [search, setSearch] = useState('');
 
@@ -32,7 +41,7 @@ export default function MantenimientosPage() {
   return (
     <section>
       <PageHead
-        title="Mantenimientos"
+        title={<span className="title-pais">Mantenimientos · <Flag pais={pais} size={22} /> {pais}</span>}
         subtitle={`${items.length} solicitudes registradas`}
         action={<button className="btn btn-primary" onClick={() => router.push('/mantenimientos/nuevo')}>+ Nueva solicitud</button>}
       />

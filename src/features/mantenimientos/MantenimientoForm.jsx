@@ -5,12 +5,17 @@ import { useRouter } from 'next/navigation';
 import PageHead from '@/components/ui/PageHead';
 import FormMsg from '@/components/ui/FormMsg';
 import { useCollection } from '@/hooks/useCollection';
+import { usePais } from '@/context/PaisContext';
+import { paisDe } from '@/lib/paises';
 import { mantenimientosApi, TIPO_OPTIONS, PRIORIDAD_OPTIONS, ESTADO_MAP, nextMantenimientoCodigo, emptyMantenimiento } from './service';
 
 export default function MantenimientoForm({ id }) {
   const isNew = id === 'nuevo';
   const router = useRouter();
-  const { items: inmuebles } = useCollection('inmuebles', { orderByField: 'direccion', direction: 'asc' });
+  const { pais } = usePais();
+  const { items: todosInmuebles } = useCollection('inmuebles', { orderByField: 'direccion', direction: 'asc' });
+  // Solo inmuebles del país en el que se está trabajando.
+  const inmuebles = todosInmuebles.filter((i) => paisDe(i) === pais);
 
   const [form, setForm] = useState(emptyMantenimiento());
   const [loading, setLoading] = useState(!isNew);

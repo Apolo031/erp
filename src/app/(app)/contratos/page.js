@@ -7,7 +7,7 @@ import { useCollection } from '@/hooks/useCollection';
 import PageHead from '@/components/ui/PageHead';
 import DataTable from '@/components/ui/DataTable';
 import Pill from '@/components/ui/Pill';
-import PaisTabs, { usePaisSeleccionado } from '@/components/ui/PaisTabs';
+import { usePais } from '@/context/PaisContext';
 import Flag from '@/components/ui/Flag';
 import { avisosContrato, descargarExcel, ESTADOS } from '@/features/contratos/service';
 import { formatMoneda, paisDe } from '@/lib/paises';
@@ -26,7 +26,7 @@ const uniq = (arr) => [...new Set(arr.filter(Boolean))].sort((a, b) => a.localeC
 export default function ContratosPage() {
   const { items, loading } = useCollection('contratos', { orderByField: 'createdAt', direction: 'desc' });
   const router = useRouter();
-  const pais = usePaisSeleccionado();
+  const { pais } = usePais();
   const [search, setSearch] = useState('');
   const [municipio, setMunicipio] = useState('');
   const [clase, setClase] = useState('');
@@ -121,7 +121,6 @@ export default function ContratosPage() {
         }
       />
 
-      <PaisTabs items={items} />
 
       {showImport && <ImportPanel />}
 
@@ -174,7 +173,7 @@ export default function ContratosPage() {
         <DataTable
           columns={columns}
           rows={filtered}
-          onRowClick={(row) => router.push(`/contratos/${row.id}?pais=${encodeURIComponent(pais)}`)}
+          onRowClick={(row) => router.push(`/contratos/${row.id}`)}
           emptyMessage={
             hayFiltros
               ? 'Ningún contrato coincide con los filtros.'

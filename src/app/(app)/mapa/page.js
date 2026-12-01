@@ -5,6 +5,9 @@ import dynamic from 'next/dynamic';
 import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
 import { useCollection } from '@/hooks/useCollection';
+import { usePais } from '@/context/PaisContext';
+import Flag from '@/components/ui/Flag';
+import { paisDe } from '@/lib/paises';
 import PageHead from '@/components/ui/PageHead';
 import Pill from '@/components/ui/Pill';
 
@@ -19,11 +22,13 @@ const ESTADO_CHIPS = [
 ];
 
 export default function MapaPage() {
-  const { items, loading } = useCollection('inmuebles', { orderByField: 'direccion', direction: 'asc' });
+  const { pais } = usePais();
+  const { items: todos, loading } = useCollection('inmuebles', { orderByField: 'direccion', direction: 'asc' });
+  // Solo los inmuebles del país en el que se está trabajando.
+  const items = useMemo(() => todos.filter((i) => paisDe(i) === pais), [todos, pais]);
   const [search, setSearch] = useState('');
   const [estadoFiltro, setEstadoFiltro] = useState('');
   const [propietarioFiltro, setPropietarioFiltro] = useState('');
-  const [paisFiltro, setPaisFiltro] = useState('');
   const [expandedCities, setExpandedCities] = useState(() => new Set());
   const [selectedId, setSelectedId] = useState(null);
   const [focus, setFocus] = useState(null);
@@ -48,21 +53,15 @@ export default function MapaPage() {
     return Array.from(set).sort((a, b) => a.localeCompare(b));
   }, [conCoords]);
 
-  const paises = useMemo(() => {
-    const set = new Set(conCoords.map((i) => i.pais).filter(Boolean));
-    return Array.from(set).sort((a, b) => a.localeCompare(b));
-  }, [conCoords]);
-
   const filtered = useMemo(() => {
     const term = search.trim().toLowerCase();
     return conCoords.filter((i) => {
       const matchesTerm = !term || `${i.direccion} ${i.ciudad} ${i.pais} ${i.propietarioNombre}`.toLowerCase().includes(term);
       const matchesEstado = !estadoFiltro || i.estado === estadoFiltro;
       const matchesPropietario = !propietarioFiltro || i.propietarioNombre === propietarioFiltro;
-      const matchesPais = !paisFiltro || i.pais === paisFiltro;
-      return matchesTerm && matchesEstado && matchesPropietario && matchesPais;
+      return matchesTerm && matchesEstado && matchesPropietario;
     });
-  }, [conCoords, search, estadoFiltro, propietarioFiltro, paisFiltro]);
+  }, [conCoords, search, estadoFiltro, propietarioFiltro]);
 
   const groupedByCity = useMemo(() => {
     const map = new Map();
@@ -98,20 +97,12 @@ export default function MapaPage() {
   return (
     <section>
       <PageHead
-        title="Mapa"
+        title={<span className="title-pais">Mapa · <Flag pais={pais} size={22} /> {pais}</span>}
         subtitle={`${conCoords.length} de ${items.length} inmuebles con ubicación · ${arrendadosCount} arrendados · ${libresCount} libres`}
       />
 
       <div className="toolbar">
         <input className="search" placeholder="Buscar por dirección, ciudad, país o propietario..." value={search} onChange={(e) => setSearch(e.target.value)} />
-        <select
-          style={{ border: '1px solid #DEE1E7', borderRadius: 10, padding: '9px 13px', fontSize: '.85rem', background: '#fff', minWidth: 160 }}
-          value={paisFiltro}
-          onChange={(e) => setPaisFiltro(e.target.value)}
-        >
-          <option value="">Todos los países</option>
-          {paises.map((p) => <option key={p} value={p}>{p}</option>)}
-        </select>
         <select
           style={{ border: '1px solid #DEE1E7', borderRadius: 10, padding: '9px 13px', fontSize: '.85rem', background: '#fff', minWidth: 200 }}
           value={propietarioFiltro}

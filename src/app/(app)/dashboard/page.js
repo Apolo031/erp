@@ -1,23 +1,38 @@
 'use client';
 
 import Link from 'next/link';
+import { useMemo } from 'react';
 import { useCollection } from '@/hooks/useCollection';
+import { usePais } from '@/context/PaisContext';
+import Flag from '@/components/ui/Flag';
+import { formatMoneda, paisDe } from '@/lib/paises';
+import { vinculosPorPais } from '@/lib/porPais';
 import Kpi from '@/components/ui/Kpi';
 import Pill from '@/components/ui/Pill';
 import PageHead from '@/components/ui/PageHead';
 import CanonesChart from '@/components/charts/CanonesChart';
-import { formatCOP } from '@/lib/format';
 
 const TIPO_VIVIENDA = ['casa', 'apartamento'];
 
 export default function DashboardPage() {
-  const { items: propietarios } = useCollection('propietarios');
-  const { items: inmuebles } = useCollection('inmuebles');
-  const { items: contratos } = useCollection('contratos');
+  const { pais } = usePais();
+  const { items: todosPropietarios } = useCollection('propietarios');
+  const { items: todosInmuebles } = useCollection('inmuebles');
+  const { items: todosContratos } = useCollection('contratos');
+
+  // Solo la información del país en el que se está trabajando.
+  const { propietarios, inmuebles, contratos } = useMemo(() => {
+    const v = vinculosPorPais(pais, { contratos: todosContratos, inmuebles: todosInmuebles });
+    return {
+      propietarios: todosPropietarios.filter((p) => v.tienePropietario(p.id)),
+      inmuebles: todosInmuebles.filter((i) => paisDe(i) === pais),
+      contratos: todosContratos.filter((c) => paisDe(c) === pais),
+    };
+  }, [pais, todosPropietarios, todosInmuebles, todosContratos]);
 
   const contratosActivos = contratos.filter((c) => c.estado === 'activo');
   const contratosVencidos = contratos.filter((c) => c.estado === 'vencido');
-  const canonMensual = contratosActivos.reduce((sum, c) => sum + (Number(c.canonValor) || 0), 0);
+  const canonMensual = contratosActivos.reduce((sum, c) => sum + (Number(c.canon100 ?? c.canonValor) || 0), 0);
 
   const porTipo = (tipoVal) => inmuebles.filter((i) => i.tipoVal === tipoVal).length;
   const arrendados = inmuebles.filter((i) => i.estado === 'arrendado').length;
@@ -28,14 +43,14 @@ export default function DashboardPage() {
 
   return (
     <section>
-      <PageHead title="Consolidado" subtitle="Zona Centro Inmobiliaria — resumen general" />
+      <PageHead title={<span className="title-pais">Consolidado · <Flag pais={pais} size={22} /> {pais}</span>} subtitle={`Zona Centro Inmobiliaria — resumen de ${pais}`} />
 
       <div className="kpi-grid">
         <Kpi iconBg="var(--orange-bg)" value={inmuebles.length} label="Total de inmuebles"
           icon={<svg viewBox="0 0 24 24" fill="none" stroke="var(--orange)" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M3 21V9l9-6 9 6v12" /><path d="M9 21v-7h6v7" /></svg>} />
         <Kpi iconBg="var(--blue-bg)" value={contratosActivos.length} label="Contratos activos"
           icon={<svg viewBox="0 0 24 24" fill="none" stroke="var(--blue)" strokeWidth="2"><path d="M7 3h8l4 4v14H7z" /><path d="M11 3v5h5" /><path d="M9 13h6M9 17h6" /></svg>} />
-        <Kpi iconBg="var(--green-bg)" value={formatCOP(canonMensual)} label="Canon total mensual"
+        <Kpi iconBg="var(--green-bg)" value={formatMoneda(canonMensual, pais)} label="Canon total mensual"
           icon={<svg viewBox="0 0 24 24" fill="none" stroke="var(--green)" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M3 17l6-6 4 4 8-8" /><path d="M15 7h6v6" /></svg>} />
         <Kpi iconBg="var(--amber-bg)" value={contratosVencidos.length} label="Contratos vencidos"
           icon={<svg viewBox="0 0 24 24" fill="none" stroke="var(--amber)" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M12 3 2 20h20z" /><path d="M12 9v5" /><circle cx="12" cy="17" r=".6" fill="var(--amber)" /></svg>} />
@@ -78,15 +93,15 @@ export default function DashboardPage() {
             <Link href="/contratos" style={{ fontSize: '.82rem', color: 'var(--blue)', textDecoration: 'none', fontWeight: 600 }}>Ver todos →</Link>
           </div>
           <div>
-            {recientes.length === 0 && <div className="empty-state">Aún no hay contratos registrados.</div>}
+            {recientes.length === 0 && <div className="empty-state">Aún no hay contratos en {pais}.</div>}
             {recientes.map((c) => (
               <div className="contract-row" key={c.id}>
                 <div>
-                  <div className="id">{c.codigo}</div>
+                  <div className="id">{c.numeroContratoOrigen ? `Contrato ${c.numeroContratoOrigen}` : c.codigo}</div>
                   <div className="tenant">{c.arrendatarioNombre}</div>
                 </div>
                 <div className="right">
-                  <div className="amount">{c.canon}</div>
+                  <div className="amount">{formatMoneda(c.canon100 ?? c.canonValor, pais)}</div>
                   <Pill status={c.estado}>{c.estadoLabel}</Pill>
                 </div>
               </div>

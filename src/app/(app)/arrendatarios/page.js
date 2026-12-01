@@ -3,12 +3,21 @@
 import { useMemo, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { useCollection } from '@/hooks/useCollection';
+import { usePais } from '@/context/PaisContext';
+import Flag from '@/components/ui/Flag';
+import { vinculosPorPais } from '@/lib/porPais';
 import PageHead from '@/components/ui/PageHead';
 import DataTable from '@/components/ui/DataTable';
 import Pill from '@/components/ui/Pill';
 
 export default function ArrendatariosPage() {
-  const { items, loading } = useCollection('arrendatarios', { orderByField: 'nombres', direction: 'asc' });
+  const { items: todos, loading } = useCollection('arrendatarios', { orderByField: 'nombres', direction: 'asc' });
+  const { pais } = usePais();
+  const { items: contratos } = useCollection('contratos');
+  const { items: inmuebles } = useCollection('inmuebles');
+  const vinculos = useMemo(() => vinculosPorPais(pais, { contratos, inmuebles }), [pais, contratos, inmuebles]);
+  // Arrendatarios con contratos en el país activo.
+  const items = useMemo(() => todos.filter((a) => vinculos.tieneArrendatario(a.id)), [todos, vinculos]);
   const router = useRouter();
   const [search, setSearch] = useState('');
 
@@ -31,7 +40,7 @@ export default function ArrendatariosPage() {
   return (
     <section>
       <PageHead
-        title="Arrendatarios"
+        title={<span className="title-pais">Arrendatarios · <Flag pais={pais} size={22} /> {pais}</span>}
         subtitle={`${items.length} arrendatarios activos e históricos`}
         action={<button className="btn btn-primary" onClick={() => router.push('/arrendatarios/nuevo')}>+ Nuevo arrendatario</button>}
       />

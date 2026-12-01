@@ -20,10 +20,6 @@ export function paisDe(registro) {
   return registro?.pais || PAIS_DEFAULT;
 }
 
-/** Valida el ?pais= de la URL; si no es uno conocido, Colombia. */
-export function paisDesdeParam(value) {
-  return PAISES.some((p) => p.value === value) ? value : PAIS_DEFAULT;
-}
 
 /** Formatea un valor en la moneda del país: $ 4.314.756 (COP), US$ 1.250,00 (USD)… */
 export function formatMoneda(value, pais) {
