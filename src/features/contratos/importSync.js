@@ -1,7 +1,8 @@
 import { arrayUnion, collection, doc, serverTimestamp, writeBatch } from 'firebase/firestore';
 import { db } from '@/lib/firebase/client';
 import { getNextSequence } from '@/lib/firebase/counters';
-import { formatCOP, padCode } from '@/lib/format';
+import { padCode } from '@/lib/format';
+import { formatMoneda } from '@/lib/paises';
 import { normalizeNombre, normalizeText, PAIS_SHEETS } from './importParser';
 import { emptyPropietario } from '@/features/propietarios/service';
 import { emptyArrendatario } from '@/features/arrendatarios/service';
@@ -306,7 +307,7 @@ export async function applyImport(plan, existentes, decisiones, onProgress) {
     const data = {
       ...campos,
       propietarios,
-      canon: formatCOP(reg.canon100),
+      canon: formatMoneda(reg.canon100, reg.pais),
       canonValor: reg.canon100,
       inmuebleId,
       inmuebleLabel: reg.direccion,

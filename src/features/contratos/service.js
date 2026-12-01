@@ -31,12 +31,12 @@ export function avisosContrato(c) {
 }
 
 /** Descarga los contratos (ya filtrados) como Excel, con una fila por contrato. */
-export async function descargarExcel(contratos) {
+export async function descargarExcel(contratos, pais = '') {
   const XLSX = await import('xlsx');
   const maxProps = Math.max(1, ...contratos.map((c) => (c.propietarios || []).length));
   const data = contratos.map((c) => {
     const row = {
-      'País': c.pais || '',
+      'País': c.pais || 'Colombia',
       'Contrato': c.numeroContratoOrigen || '',
       'Código ERP': c.codigo || '',
       'Estado': c.estadoLabel || '',
@@ -71,7 +71,7 @@ export async function descargarExcel(contratos) {
   const ws = XLSX.utils.json_to_sheet(data);
   const wb = XLSX.utils.book_new();
   XLSX.utils.book_append_sheet(wb, ws, 'Contratos');
-  XLSX.writeFile(wb, `contratos-${new Date().toISOString().slice(0, 10)}.xlsx`);
+  XLSX.writeFile(wb, `contratos-${pais ? `${pais.toLowerCase()}-` : ''}${new Date().toISOString().slice(0, 10)}.xlsx`);
 }
 
 export async function nextContratoCodigo() {

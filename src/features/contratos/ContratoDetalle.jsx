@@ -7,7 +7,8 @@ import PageHead from '@/components/ui/PageHead';
 import Pill from '@/components/ui/Pill';
 import FormMsg from '@/components/ui/FormMsg';
 import { contratosApi, avisosContrato } from './service';
-import { formatCOP, formatDate } from '@/lib/format';
+import { formatDate } from '@/lib/format';
+import { formatMoneda, paisDe } from '@/lib/paises';
 
 // Sin Firebase Storage las fotos se guardan dentro del documento (data URL).
 // Un documento de Firestore admite máx. 1 MB, así que se comprimen y se
@@ -94,7 +95,7 @@ export default function ContratoDetalle({ id }) {
     const nombre = c.numeroContratoOrigen ? `el contrato ${c.numeroContratoOrigen}` : 'este registro';
     if (!window.confirm(`¿Eliminar ${nombre}? Esta acción no se puede deshacer. (Si sigue en el Excel maestro, volverá a aparecer en la próxima importación.)`)) return;
     await contratosApi.remove(id);
-    router.push('/contratos');
+    router.push(`/contratos?pais=${encodeURIComponent(paisDe(c))}`);
   }
 
   if (loading) return <div className="empty-state">Cargando...</div>;
@@ -114,7 +115,7 @@ export default function ContratoDetalle({ id }) {
         subtitle={[c.direccion || c.inmuebleLabel, c.municipio, c.pais].filter(Boolean).join(' · ')}
         action={
           <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
-            <button className="btn btn-secondary" onClick={() => router.push('/contratos')}>← Volver</button>
+            <button className="btn btn-secondary" onClick={() => router.push(`/contratos?pais=${encodeURIComponent(paisDe(c))}`)}>← Volver</button>
             {c.inmuebleId && <Link className="btn btn-secondary" href={`/mapa?inmueble=${c.inmuebleId}`}>📍 Ver en mapa</Link>}
             <Link className="btn btn-secondary" href={`/contratos/${id}/editar`}>Editar datos ERP</Link>
             <button className="btn btn-danger" onClick={eliminar}>Eliminar contrato</button>
@@ -161,7 +162,7 @@ export default function ContratoDetalle({ id }) {
       <div className="card">
         <h2>Contrato</h2>
         <div className="ct-grid">
-          <Item label="Canon 100%">{formatCOP(c.canon100 ?? c.canonValor)}</Item>
+          <Item label="Canon 100%">{formatMoneda(c.canon100 ?? c.canonValor, paisDe(c))}</Item>
           <Item label="Sociedad">{c.sociedad}</Item>
           <Item label="Grupo">{c.grupo}</Item>
           <Item label="Incremento">{c.incrementoTexto || c.incremento}</Item>
@@ -190,14 +191,14 @@ export default function ContratoDetalle({ id }) {
                       : <div className="cell-sub ct-warn-text">Sin vincular a un propietario del ERP</div>}
                   </td>
                   <td className="num">{p.porcentaje}%</td>
-                  <td className="num">{formatCOP(p.canon)}</td>
+                  <td className="num">{formatMoneda(p.canon, paisDe(c))}</td>
                   <td>{p.administradoPor || '—'}</td>
                 </tr>
               ))}
               <tr className="ct-total">
                 <td>Total</td>
                 <td className={`num ${Math.abs(sumaPct - 100) > 0.5 ? 'ct-warn-text' : ''}`}>{Math.round(sumaPct * 100) / 100}%</td>
-                <td className="num">{formatCOP(sumaCanon)}</td>
+                <td className="num">{formatMoneda(sumaCanon, paisDe(c))}</td>
                 <td />
               </tr>
             </tbody>
@@ -221,8 +222,8 @@ export default function ContratoDetalle({ id }) {
         <h2>Seguro</h2>
         <div className="ct-grid">
           <Item label="Aseguradora">{c.aseguradora}</Item>
-          <Item label="Valor asegurado">{c.valorAsegurado ? formatCOP(c.valorAsegurado) : ''}</Item>
-          <Item label="Prima antes de IVA">{c.primaAntesIva ? formatCOP(c.primaAntesIva) : ''}</Item>
+          <Item label="Valor asegurado">{c.valorAsegurado ? formatMoneda(c.valorAsegurado, paisDe(c)) : ''}</Item>
+          <Item label="Prima antes de IVA">{c.primaAntesIva ? formatMoneda(c.primaAntesIva, paisDe(c)) : ''}</Item>
         </div>
       </div>
 

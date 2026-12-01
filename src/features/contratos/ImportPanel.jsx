@@ -4,7 +4,7 @@ import { useMemo, useRef, useState } from 'react';
 import { collection, getDocs } from 'firebase/firestore';
 import { db } from '@/lib/firebase/client';
 import { useAuth } from '@/context/AuthContext';
-import { formatCOP } from '@/lib/format';
+import { formatMoneda } from '@/lib/paises';
 import { parseContratosWorkbook } from './importParser';
 import { applyImport, planImport } from './importSync';
 
@@ -275,7 +275,7 @@ export default function ImportPanel() {
                 {plan.crear.map(({ reg }) => (
                   <li key={reg.claveImport}>
                     <b>{reg.numeroContratoOrigen ? `Contrato ${reg.numeroContratoOrigen}` : 'Disponible'}</b> · {reg.municipio} · {reg.direccion}
-                    {reg.arrendatarioNombre && ` · ${reg.arrendatarioNombre}`} · {formatCOP(reg.canon100)}
+                    {reg.arrendatarioNombre && ` · ${reg.arrendatarioNombre}`} · {formatMoneda(reg.canon100, reg.pais)}
                   </li>
                 ))}
               </ul>
