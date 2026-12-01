@@ -1,6 +1,7 @@
 import { initializeApp, getApps, getApp, cert } from 'firebase-admin/app';
 import { getAuth } from 'firebase-admin/auth';
 import { getFirestore } from 'firebase-admin/firestore';
+import { getStorage } from 'firebase-admin/storage';
 
 // Solo se importa desde código de SERVIDOR (API routes) — nunca desde el cliente.
 // La inicialización es perezosa (no ocurre al importar el módulo) para que
@@ -25,3 +26,7 @@ function lazyProxy(getInstance) {
 
 export const adminAuth = lazyProxy(() => getAuth(getAdminApp()));
 export const adminDb = lazyProxy(() => getFirestore(getAdminApp()));
+// Bucket de Storage del proyecto (erp-zc.firebasestorage.app). El servidor
+// lee las facturas con la cuenta de servicio, sin pasar por las reglas ni por
+// enlaces públicos de descarga.
+export const adminBucket = lazyProxy(() => getStorage(getAdminApp()).bucket(process.env.NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET));

@@ -95,6 +95,13 @@ service cloud.firestore {
       allow read, write: if isGestionHumana();
     }
 
+    // Facturas de servicios públicos (energía, agua, gas...) por contrato:
+    // datos operativos de finca raíz, solo admin. Los archivos originales
+    // viven en Storage (servicios-publicos/{facturaId}/...), también solo admin.
+    match /facturasServicios/{docId} {
+      allow read, write: if isAdmin();
+    }
+
     match /{document=**} {
       allow read, write: if false;
     }

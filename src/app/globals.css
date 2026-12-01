@@ -278,3 +278,70 @@ table.list tbody tr.row-click{cursor:pointer;}
 .pais-card.active{border-color:var(--gold);box-shadow:0 0 0 3px var(--gold-bg), var(--shadow);}
 .section-title{position:relative;}
 .pais-activo-btn{width:30px;height:30px;padding:0 !important;display:flex;align-items:center;justify-content:center;font-size:1rem !important;}
+
+/* SERVICIOS PÚBLICOS */
+.sp-back{display:inline-block;font-size:.8rem;color:var(--mute);text-decoration:none;margin-bottom:6px;}
+.sp-back:hover{color:var(--blue);}
+.sp-kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin-bottom:18px;}
+.sp-kpi{background:var(--card);border:1px solid var(--border);border-top:3px solid var(--gold);border-radius:14px;padding:14px 16px;box-shadow:var(--shadow);display:flex;flex-direction:column;gap:4px;}
+.sp-kpi span{font-size:.7rem;text-transform:uppercase;letter-spacing:.05em;color:var(--mute);font-weight:700;}
+.sp-kpi b{font-family:var(--font-jakarta);font-size:1.3rem;font-weight:800;}
+.sp-kpi b.small{font-size:1rem;}
+.sp-kpi.warn{border-top-color:var(--red);}
+.sp-kpi.warn b{color:var(--red);}
+.sp-todos{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;}
+.sp-todos h2{margin-bottom:6px !important;}
+.sp-todos p{margin:0;font-size:.85rem;color:var(--label);}
+.sp-card-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;gap:10px;}
+.sp-card-head h2{margin:0 !important;}
+.sp-hint{font-size:.78rem;color:var(--mute);}
+.sp-help{font-size:.8rem;color:var(--mute);line-height:1.55;margin:4px 0 12px;}
+.sp-municipios{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:10px;}
+.sp-municipio{display:flex;justify-content:space-between;align-items:center;gap:8px;border:1px solid var(--border);border-radius:12px;padding:12px 14px;background:#FAFBFC;text-decoration:none;color:var(--text);transition:border-color .15s ease, transform .15s ease;}
+.sp-municipio:hover{border-color:var(--blue);transform:translateY(-1px);}
+.sp-municipio .nombre{font-weight:600;font-size:.88rem;}
+.sp-municipio .conteos{display:flex;gap:6px;}
+.sp-upload-bar{display:flex;gap:10px;align-items:flex-end;flex-wrap:wrap;margin-bottom:14px;}
+.sp-upload-bar .field select{padding:8px 32px 8px 11px;font-size:.85rem;}
+.sp-upload-bar label.btn{cursor:pointer;}
+.sp-scroll{overflow-x:auto;margin-bottom:12px;}
+.sp-table th, .sp-table td{padding:10px 12px;}
+.sp-table .num, .sp-items .num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap;}
+.sp-table th.num{text-align:right;}
+.sp-small{font-size:.8rem;}
+.sp-mute{color:var(--mute);}
+.sp-error{color:var(--red);}
+.sp-up{color:var(--red);font-weight:700;}
+.sp-down{color:var(--green);}
+.sp-total{font-weight:800;border-top:1px solid var(--border);margin-top:2px;padding-top:2px;}
+.sp-input{border:1px solid #DEE1E7;border-radius:8px;padding:6px 9px;font-size:.82rem;background:#fff;max-width:160px;}
+.sp-input-num{width:64px;text-align:center;}
+.sp-input.error{border-color:var(--red);}
+.sp-acciones{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:4px;}
+.sp-btn-error{border-color:var(--red) !important;color:var(--red) !important;}
+.sp-filtros{display:grid;grid-template-columns:repeat(3, minmax(140px, 1fr)) 2fr;gap:12px;align-items:end;}
+@media (max-width:980px){ .sp-filtros{grid-template-columns:1fr 1fr;} }
+.sp-barras{display:flex;flex-direction:column;gap:10px;}
+.sp-barra{display:grid;grid-template-columns:150px 1fr 220px;gap:12px;align-items:center;font-size:.84rem;}
+.sp-barra .label{font-weight:600;}
+.sp-barra .track{background:#F0F2F6;border-radius:6px;height:20px;overflow:hidden;}
+.sp-barra .fill{background:var(--gold);height:100%;min-width:3px;border-radius:6px;}
+.sp-barra .valor{text-align:right;}
+.sp-alertas{display:flex;flex-direction:column;gap:6px;margin-bottom:12px;}
+.sp-alerta{text-align:left;font-family:var(--font-inter);font-size:.82rem;background:var(--amber-bg);color:#7A5A06;border:none;border-radius:10px;padding:9px 12px;cursor:pointer;}
+.sp-alerta.grave{background:var(--red-bg);color:#A83434;}
+.sp-modal{position:fixed;inset:0;background:rgba(0,31,61,.55);display:flex;align-items:flex-start;justify-content:center;padding:40px 20px;z-index:900;overflow-y:auto;}
+.sp-modal-card{background:var(--card);border-radius:18px;padding:24px 26px;width:100%;max-width:900px;box-shadow:0 20px 60px -20px rgba(0,0,0,.4);}
+.sp-modal-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-bottom:16px;}
+.sp-modal-head h2{font-family:var(--font-jakarta);font-size:1.1rem;margin:0;}
+.sp-modal-head p{margin:4px 0 0;color:var(--mute);font-size:.85rem;}
+.sp-servicio{border:1px solid var(--border);border-radius:12px;padding:12px 14px;margin-bottom:12px;}
+.sp-servicio-head{display:grid;grid-template-columns:auto 1fr auto;gap:12px;align-items:center;font-size:.88rem;}
+.sp-servicio-head span{color:var(--mute);font-size:.8rem;}
+.sp-items{margin-top:8px;}
+.sp-items td{padding:6px 8px;font-size:.8rem;}
+.sp-cat{font-size:.68rem;font-weight:700;padding:2px 8px;border-radius:100px;background:#F0F1F4;color:var(--label);white-space:nowrap;}
+.sp-cat.cat-consumo{background:var(--blue-bg);color:var(--blue);}
+.sp-cat.cat-subsidio, .sp-cat.cat-ajuste{background:var(--green-bg);color:var(--green);}
+.sp-cat.cat-contribucion, .sp-cat.cat-alumbrado_publico, .sp-cat.cat-tasa_municipal, .sp-cat.cat-aseo{background:var(--gold-bg);color:var(--gold-strong);}
+.sp-cat.cat-intereses_mora, .sp-cat.cat-reconexion, .sp-cat.cat-saldo_anterior{background:var(--red-bg);color:var(--red);}

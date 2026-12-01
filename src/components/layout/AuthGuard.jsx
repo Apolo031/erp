@@ -6,7 +6,7 @@ import { useAuth } from '@/context/AuthContext';
 import { usePais } from '@/context/PaisContext';
 
 // Módulos de finca raíz: trabajan sobre un país, que se elige en /inicio.
-const RUTAS_POR_PAIS = ['/dashboard', '/contratos', '/propietarios', '/arrendatarios', '/inmuebles', '/mantenimientos', '/mapa', '/contabilidad', '/financiero', '/comercial'];
+const RUTAS_POR_PAIS = ['/dashboard', '/contratos', '/propietarios', '/arrendatarios', '/inmuebles', '/mantenimientos', '/mapa', '/servicios-publicos', '/contabilidad', '/financiero', '/comercial'];
 
 export default function AuthGuard({ children }) {
   const { user, loading, role, roleLoading, isAdmin, isGestionHumana } = useAuth();

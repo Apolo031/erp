@@ -51,6 +51,7 @@ src/components/layout/Sidebar.jsx       menú acordeón, un grupo por módulo, v
 | Arrendatarios | `/arrendatarios` | Completo |
 | Inmuebles | `/inmuebles` | Completo, con `lat`/`lng`, `pais`, `copropietarios[]` |
 | Mantenimientos | `/mantenimientos` | Completo |
+| Servicios públicos | `/servicios-publicos` | Facturas de energía/agua/gas por municipio y contrato, lectura con IA (ver abajo) |
 | Mapa | `/mapa` | Leaflet, agrupado por ciudad (acordeón), filtros estado/país/propietario |
 | Contabilidad / Financiero / Comercial | `/contabilidad` `/financiero` `/comercial` | **Placeholders vacíos**, sin construir |
 | Gestión Humana → Empleados | `/gestion-humana/empleados` | Completo (ver detalle abajo) |
@@ -65,6 +66,13 @@ src/components/layout/Sidebar.jsx       menú acordeón, un grupo por módulo, v
 - `src/lib/paises.js`: lista de países, `paisDe(registro)` (**sin `pais` = Colombia**), `formatMoneda(valor, pais)` (COP / CLP / USD — nunca sumar monedas de países distintos). `Flag.jsx` dibuja las banderas en SVG porque Windows no muestra los emojis de bandera.
 - `src/lib/porPais.js` → `vinculosPorPais`: propietarios y arrendatarios no tienen país; pertenecen a un país si tienen inmuebles/contratos allí. Los que no tienen ninguno se muestran en Colombia. Mantenimientos siguen al país de su inmueble.
 - Contratos e inmuebles creados a mano nacen con el país activo.
+
+### Servicios públicos (facturas)
+
+- Traído del proyecto aparte `zona-centro-inmobiliaria` (Firebase `zci-adrian`, GitHub adrianaragon-Zci) — allí quedaron 11 facturas de Popayán sin migrar.
+- Rutas: `/servicios-publicos` (municipios del país activo, sacados de `contratos`) y `/servicios-publicos/[municipio]` (`todos` = vista general). Vista: `src/features/serviciosPublicos/FacturasView.jsx`; utilidades y parser del nombre de archivo ("CONTRATO 194 EPM.pdf") en `service.js`.
+- Datos: colección `facturasServicios` (solo admin en `firestore.rules`), archivo en Storage `servicios-publicos/{facturaId}/{archivo}`. **Nunca se guarda un `getDownloadURL`** (salta las reglas): el original se abre con `GET /api/servicios-publicos/archivo?id=` (admin, firebase-admin).
+- Lectura con IA: `POST /api/servicios-publicos/extraer {facturaId}` → `src/lib/serviciosPublicos/extraccion.js`: SDK `@anthropic-ai/sdk` con `beta.messages.parse` + esquema zod (structured outputs) + `fallbacks: 'default'`; modelo `claude-opus-5-5` (sobrescribible con `CLAUDE_MODEL_FACTURAS`). Requiere `ANTHROPIC_API_KEY` y `FIREBASE_SERVICE_ACCOUNT_KEY` en el servidor. La confianza (Alta/Media/Baja) y las alertas (mora, reconexión, saldo anterior, suma que no cuadra, lecturas, tarifa, pico vs. promedio de la factura) se calculan en código, no las decide el modelo. Los picos >15 % vs. el promedio de 3 meses anteriores se calculan en la vista.
 
 ### Contratos — Excel maestro unificado
 

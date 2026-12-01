@@ -46,6 +46,11 @@ const OPERACIONES_GROUPS = [
         label: 'Mapa',
         icon: <><path d="M9 3 3 6v15l6-3 6 3 6-3V3l-6 3-6-3Z" /><path d="M9 3v15M15 6v15" /></>,
       },
+      {
+        href: '/servicios-publicos',
+        label: 'Servicios públicos',
+        icon: <><path d="M13 2 4 14h7l-1 8 9-12h-7z" /></>,
+      },
     ],
   },
   {
