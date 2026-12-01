@@ -52,9 +52,8 @@ export default function InicioPage() {
     <section className="inicio">
       <div className="inicio-hero">
         <div className="inicio-logo">
-          <svg viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-            <path d="M3 21V9l9-6 9 6v12" /><path d="M9 21v-7h6v7" />
-          </svg>
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src="/logo-zona-centro.png" alt="Zona Centro Inmobiliaria" />
         </div>
         <div>
           <div className="inicio-kicker">{saludo}{user?.email ? ` · ${user.email}` : ''}</div>

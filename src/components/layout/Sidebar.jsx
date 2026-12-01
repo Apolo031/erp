@@ -134,9 +134,8 @@ export default function Sidebar() {
     <nav className="side">
       <div className="brand">
         <div className="logo">
-          <svg viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-            <path d="M3 21V9l9-6 9 6v12" /><path d="M9 21v-7h6v7" />
-          </svg>
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src="/logo-icono.png" alt="" />
         </div>
         <div>
           <div className="name">Zona Centro</div>
@@ -156,10 +155,10 @@ export default function Sidebar() {
             <div className="pais-activo">
               <Flag pais={pais} size={22} />
               <div className="pais-activo-txt">
-                <span>Trabajando en</span>
+                <span>País actual</span>
                 <b>{pais}</b>
               </div>
-              <Link href="/inicio" className="pais-activo-btn">Cambiar</Link>
+              <Link href="/inicio" className="pais-activo-btn" title="Cambiar país" aria-label="Cambiar país">⇄</Link>
             </div>
           )}
         </>

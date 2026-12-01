@@ -11,7 +11,7 @@ export default function CanonesChart({ labels = DEMO_LABELS, data = DEMO_DATA })
   const chartRef = useRef(null);
 
   useEffect(() => {
-    const blue = '#2F6FED';
+    const blue = '#00386C';
     chartRef.current = new Chart(canvasRef.current, {
       type: 'line',
       data: {

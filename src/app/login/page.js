@@ -33,13 +33,9 @@ export default function LoginPage() {
   return (
     <div className="login-screen">
       <div className="login-card">
-        <div className="logo">
-          <svg viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-            <path d="M3 21V9l9-6 9 6v12" /><path d="M9 21v-7h6v7" />
-          </svg>
-        </div>
-        <h1 className="display">Zona Centro</h1>
-        <p className="sub">Ingresa con tu cuenta para entrar al panel</p>
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img className="login-logo" src="/logo-zona-centro.png" alt="Zona Centro Inmobiliaria" />
+        <p className="sub" style={{ textAlign: 'center' }}>Ingresa con tu cuenta para entrar al panel</p>
         <form onSubmit={handleSubmit}>
           <div className="field">
             <label>Correo electrónico</label>
